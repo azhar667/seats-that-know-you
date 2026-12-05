@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="en" class="lock">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MovI — Personal zones in motion</title>
+<meta name="description" content="MovI — moving + I. A passenger-aware cabin that gives every passenger their own zone, colour and avatar.">
+<meta name="theme-color" content="#ffffff">
+<style>
+:root{
+  --bg:#fff; --soft:#f5f7f6; --ink:#111114; --mute:#6b7076; --line:#e4e8e7;
+  --ac:#3e9c87; --ac-deep:#25705f; --coral:#f0635c; --dark:#16191c;
+  --c-pink:#f48fb1; --c-blue:#5aa9f0; --c-grey:#a9b6cc; --c-purple:#b48de0; --c-teal:#00c4c4; --c-green:#66cc99; --c-tan:#e8c08a;
+  --max:1180px;
+  --ff:"Helvetica Neue",Helvetica,Arial,sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth;scroll-padding-top:80px}
+body{font-family:var(--ff);background:var(--bg);color:var(--ink);line-height:1.5;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+button,input{font:inherit;color:inherit}
+a{color:inherit}
+img{max-width:100%;display:block}
+.wrap{max-width:var(--max);margin:0 auto;padding:0 28px}
+section{padding:150px 0}
+.eyebrow{font-size:12px;font-weight:500;letter-spacing:.16em;text-transform:uppercase;color:var(--mute)}
+h2{font-size:clamp(36px,5.6vw,76px);line-height:1.02;letter-spacing:-.035em;font-weight:500;margin:18px 0 20px;max-width:15ch}
+.lead{font-size:clamp(17px,1.5vw,21px);color:var(--mute);max-width:44ch}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:14px 26px;border-radius:999px;background:var(--ink);color:#fff;text-decoration:none;font-weight:500;font-size:15px;border:0;cursor:pointer;transition:transform .25s,background .25s}
+.btn:hover{transform:translateY(-2px)}
+.btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink)}
+.btn.ghost:hover{background:var(--ink);color:#fff}
+.btn.teal{background:var(--ac)}
+:focus-visible{outline:2px solid var(--ac);outline-offset:3px}
+
+/* header */
+header{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.82);backdrop-filter:saturate(1.4) blur(16px)}
+.nav{display:flex;align-items:center;gap:28px;height:68px}
+.nav .brand{display:block;height:32px;flex:none}
+.nav .brand svg{height:100%;width:auto;display:block}
+.nav ul{display:flex;gap:2px;list-style:none;padding:0;margin:0 0 0 auto}
+.nav ul a{white-space:nowrap;display:block;padding:8px 14px;border-radius:999px;text-decoration:none;font-size:14px;color:var(--mute);transition:.2s}
+.nav ul a:hover{color:var(--ink);background:var(--soft)}
+.nav .cta{padding:10px 18px;font-size:14px;white-space:nowrap}
+.menu{display:none;background:none;border:0;font-size:24px;cursor:pointer;margin-left:auto}
+@media(max-width:980px){.nav ul,.nav .cta{display:none}.menu{display:block}
+ .nav.open{flex-wrap:wrap;height:auto;padding:12px 0}.nav.open ul{display:flex;flex-direction:column;width:100%;order:3;margin:8px 0 4px}}
+
+/* hero */
+.hero{padding:70px 0 40px}
+.brandrow{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:64px;align-items:center}
+.biglogo{width:100%;max-width:660px;height:auto;display:block}
+.nameblock .eyebrow{display:block;margin-bottom:12px}
+.nameblock h1{font-size:clamp(28px,3.4vw,44px);letter-spacing:-.03em;line-height:1.05;font-weight:500;margin-bottom:14px}
+.nameblock h1 span{color:var(--ac)}
+.nameblock p{color:var(--mute);font-size:17px;max-width:36ch}
+.hero .actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:44px}
+.cabinstage{margin-top:70px;border-radius:28px;overflow:hidden;background:#cfe6df}
+.cabinstage iframe{display:block;width:100%;height:clamp(520px,76vh,760px);border:0;background:#cfe6df}
+.cabincap{padding:14px 4px 0;font-size:12px;letter-spacing:.16em;color:var(--mute)}
+@media(max-width:860px){.brandrow{grid-template-columns:1fr;gap:34px}}
+
+/* loader */
+html.lock{overflow:hidden}
+#loader{position:fixed;inset:0;z-index:1000;background:#fff;display:grid;place-items:center;transition:opacity .9s ease,visibility .9s}
+#loader.done{opacity:0;visibility:hidden;pointer-events:none}
+#loader.done .lo-wrap{transform:scale(1.08);filter:blur(6px)}
+.lo-wrap{position:relative;width:min(420px,86vw);aspect-ratio:1;display:grid;place-items:center;transition:transform .9s ease,filter .9s ease}
+.lo-orbit{position:absolute;inset:0;animation:loSwirl 26s linear infinite}
+.lo-orbit i{position:absolute;left:50%;top:50%;width:var(--s);height:var(--s);margin:calc(var(--s)/-2);border-radius:50%;
+  background:radial-gradient(circle at 34% 30%,#ffffffb0,var(--c) 58%,transparent 74%);filter:blur(9px);opacity:.9;
+  animation:loOrb var(--t) linear infinite;animation-delay:var(--d);animation-direction:var(--dir,normal)}
+@keyframes loOrb{from{transform:rotate(0) translateX(var(--r)) rotate(0)}to{transform:rotate(360deg) translateX(var(--r)) rotate(-360deg)}}
+@keyframes loSwirl{to{transform:rotate(360deg)}}
+.lo-logo{position:relative;width:46%;height:auto;animation:loPulse 3.2s ease-in-out infinite}
+@keyframes loPulse{0%,100%{transform:scale(1);opacity:.95}50%{transform:scale(1.04);opacity:1}}
+.lo-txt{position:absolute;bottom:-34px;left:0;right:0;text-align:center;font-size:11px;letter-spacing:.24em;color:var(--mute)}
+@media(prefers-reduced-motion:reduce){.lo-orbit,.lo-orbit i,.lo-logo{animation:none}#loader,.lo-wrap{transition-duration:.2s}}
+
+/* 01 system */
+.center{text-align:center}
+.center h2,.center .lead{margin-left:auto;margin-right:auto}
+.hub{position:relative;margin:56px auto 0;max-width:1100px;user-select:none;-webkit-user-select:none}
+.hub svg{width:100%;height:auto;display:block;overflow:visible;touch-action:pan-y}
+.hub .spoke{fill:none;stroke:#b8bcc2;stroke-width:1.4;transition:stroke .3s,stroke-width .3s,opacity .3s}
+.hub .nd{cursor:pointer;outline:none}
+.hub .nd text{font-size:22px;fill:var(--c-teal);text-anchor:middle;pointer-events:none;transition:opacity .3s}
+.hub .hubg{cursor:grab}
+.hub .hubg.drag{cursor:grabbing}
+.hub .hubtxt{font-size:34px;font-weight:500;fill:#16423a;text-anchor:middle;pointer-events:none;letter-spacing:-.02em}
+.hub .hubhint{font-size:15px;fill:#2f6d5e;text-anchor:middle;pointer-events:none;letter-spacing:.14em}
+.hubtip{position:absolute;left:0;top:0;width:min(280px,64%);padding:16px 18px;border-radius:18px;background:rgba(255,255,255,.88);backdrop-filter:blur(12px);box-shadow:0 18px 40px -18px #1f4d4266;text-align:left;pointer-events:none;opacity:0;transition:opacity .25s;z-index:3}
+.hubtip.on{opacity:1}
+.hubtip b{display:block;font-size:17px;font-weight:500;letter-spacing:-.01em;margin-bottom:4px}
+.hubtip span{display:block;font-size:14.5px;color:var(--mute);line-height:1.45}
+.hubtip i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:8px;background:var(--dot)}
+
+/* 02 avatars */
+.avhead{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:60px;align-items:end}
+.signnote{border-left:1px solid var(--ink);padding:4px 0 4px 28px}
+.signnote h3{font-size:22px;font-weight:500;letter-spacing:-.01em;margin:10px 0 8px}
+.signnote p{color:var(--mute);font-size:16px;max-width:38ch}
+.signnote .shapes{display:flex;gap:10px;margin-top:20px}
+.signnote .shapes i{display:block;width:22px;height:22px;background:var(--ink);opacity:.85}
+.signnote .shapes i:nth-child(1){border-radius:50%}
+.signnote .shapes i:nth-child(2){clip-path:polygon(25% 3%,75% 3%,100% 50%,75% 97%,25% 97%,0 50%)}
+.signnote .shapes i:nth-child(3){border-radius:6px}
+.signnote .shapes i:nth-child(4){clip-path:polygon(50% 4%,100% 96%,0 96%)}
+.signnote .shapes i:nth-child(5){clip-path:polygon(50% 0,100% 45%,70% 45%,70% 100%,30% 100%,30% 45%,0 45%)}
+.signnote .shapes i:nth-child(6){clip-path:polygon(38% 0,62% 0,80% 78%,100% 100%,0 100%,20% 78%)}
+.stage{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin-top:70px}
+.acard{border-radius:28px;padding:30px 30px 34px;text-align:center;position:relative}
+.acard.t{background:linear-gradient(170deg,#eef9f6,#d3efe8)}
+.acard.h{background:linear-gradient(170deg,#fff3f2,#f8dcdd)}
+.acard .fwrap{display:flex;justify-content:center;align-items:center;min-height:280px}
+.acard h3{font-size:28px;font-weight:500;letter-spacing:-.02em}
+.acard .sub{font-size:12px;letter-spacing:.16em;color:#4d5755;text-transform:uppercase;margin:6px 0 12px}
+.acard p{font-size:16px;color:#46504e;max-width:30ch;margin:0 auto}
+.acard .row{display:flex;gap:8px;margin-top:22px;flex-wrap:wrap;justify-content:center}
+.pill{border:0;background:#ffffffd0;border-radius:999px;padding:10px 18px;font-size:14px;cursor:pointer;transition:.2s;min-height:42px}
+.pill:hover{background:#fff}
+.pill[aria-pressed=true]{background:var(--ink);color:#fff}
+.pill.coral{background:var(--coral);color:#fff}
+.states{margin-top:90px;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:56px;align-items:center}
+.viewer{border-radius:24px;overflow:hidden;background:var(--dark);aspect-ratio:16/9;position:relative}
+.viewer img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0;opacity:0;transition:opacity .45s}
+.viewer img.on{opacity:1}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:22px}
+.tabs button{border:0;background:transparent;padding:8px 14px;border-radius:999px;font-size:14px;cursor:pointer;color:var(--mute);transition:.2s}
+.tabs button:hover{color:var(--ink)}
+.tabs button[aria-selected=true]{background:var(--ink);color:#fff}
+.statetext h3{font-size:34px;font-weight:500;letter-spacing:-.025em;margin-bottom:10px}
+.statetext p{color:var(--mute);font-size:18px;max-width:30ch}
+.concept{margin-top:70px;display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;padding-top:28px;border-top:1px solid var(--line)}
+.concept span{font-size:18px;letter-spacing:-.01em}
+@media(max-width:900px){.avhead,.states,.stage{grid-template-columns:1fr}}
+
+/* face rig */
+.face{display:block;flex:none;position:relative;--cy:0;--cp:0;--cr:0;perspective:900px}
+@property --cy{syntax:'<number>';inherits:true;initial-value:0}
+@property --cp{syntax:'<number>';inherits:true;initial-value:0}
+@property --cr{syntax:'<number>';inherits:true;initial-value:0}
+.face .pose{position:absolute;inset:0;transform-origin:50% 60%;transform:translateX(calc(var(--cy)*2.5%)) translateY(calc(var(--cp)*2%)) rotate(calc(var(--cr)*1deg + var(--cy)*-1.5deg)) rotateY(calc(var(--cy)*12deg)) rotateX(calc(var(--cp)*-7deg))}
+.face .vw{position:absolute;inset:0;transform-origin:50% 92%;will-change:transform}
+.face .vw img{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;user-select:none;-webkit-user-drag:none}
+.face .eg{position:absolute;inset:0;display:block;transform:translate(calc(var(--cy)*3.2%),calc(var(--cp)*2.6%)) scaleX(calc(1 - var(--cy)*var(--cy)*.06))}
+.face .fsh{position:absolute;left:16%;right:16%;bottom:-2%;height:8%;border-radius:50%;background:radial-gradient(closest-side,rgba(20,40,40,.30),rgba(20,40,40,0));filter:blur(4px);pointer-events:none;transform:translateX(calc(var(--cy)*2%))}
+.face.live .vw{animation:fBreath 4.8s cubic-bezier(.45,0,.55,1) infinite}
+.face.live .fsh{animation:fShadow 4.8s cubic-bezier(.45,0,.55,1) infinite}
+.face.live .ep{animation:fBlink 6.4s linear infinite}
+.face.intro{animation:fLook 3.6s cubic-bezier(.45,0,.55,1) both}
+.mirror .face.live .ep,.mirror .face.intro{animation:none}
+.mirror .face .ep{transition:transform .06s linear}
+@keyframes fBlink{0%,27%,31%,89%,93%,100%{transform:scaleY(1)}29%,91%{transform:scaleY(.07)}}
+@keyframes fLook{0%,10%{--cy:0;--cp:0}30%,46%{--cy:.85;--cp:-.15}66%,80%{--cy:-.85;--cp:-.1}100%{--cy:0;--cp:0}}
+@keyframes fBreath{0%,100%{transform:translateY(0) scale(1,1)}50%{transform:translateY(-2.2%) scale(.988,1.018)}}
+@keyframes fShadow{0%,100%{opacity:1;transform:translateX(calc(var(--cy)*2%)) scaleX(1)}50%{opacity:.75;transform:translateX(calc(var(--cy)*2%)) scaleX(.92)}}
+@media (prefers-reduced-motion:reduce){.face.live .ep,.face.live .vw,.face.live .fsh,.face.intro,.hub .core{animation:none}html{scroll-behavior:auto}}
+
+/* 03 evolution */
+.evo{background:#fff}
+.evogrid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:30px;align-items:center;margin-top:50px}
+.iso{width:100%;max-width:760px}
+.iso svg{width:100%;height:auto;display:block;overflow:visible}
+.iso .lay{cursor:pointer;transition:transform .7s cubic-bezier(.2,.8,.2,1),opacity .4s;transform-box:fill-box;transform-origin:center;mix-blend-mode:multiply;outline:none}
+.iso .lay polygon{transition:filter .4s}
+.iso .lay.sel{mix-blend-mode:normal}
+.iso .lay.sel polygon{filter:drop-shadow(0 16px 18px rgba(30,50,60,.22))}
+.iso .lbl{font-size:25px;pointer-events:none;transition:font-weight .2s}
+.evopanel{min-height:260px;display:flex;flex-direction:column;justify-content:center}
+.evopanel .k{font-size:12px;letter-spacing:.16em;color:var(--mute)}
+.evopanel h3{font-size:clamp(34px,4vw,54px);font-weight:500;letter-spacing:-.035em;margin:10px 0 12px;color:var(--cc,var(--ink));transition:color .3s}
+.evopanel p{font-size:18px;color:var(--mute);max-width:30ch;min-height:56px}
+.evopanel .meta{font-size:12px;letter-spacing:.14em;color:var(--mute);margin-top:12px;min-height:18px}
+.evonav{display:flex;align-items:center;gap:14px;margin-top:30px;font-size:13px;letter-spacing:.14em;color:var(--mute)}
+.evonav button{width:42px;height:42px;border-radius:50%;border:1.5px solid var(--ink);background:transparent;cursor:pointer;font-size:16px;transition:.2s}
+.evonav button:hover{background:var(--ink);color:#fff}
+@media(max-width:900px){.evogrid{grid-template-columns:1fr}.evopanel{min-height:0}}
+
+/* 04 zones */
+.zlist{margin-top:70px;list-style:none;padding:0}
+.zlist li{display:grid;grid-template-columns:70px minmax(0,1fr) minmax(0,1.3fr) auto;gap:20px;align-items:center;padding:26px 0;border-top:1px solid var(--line);transition:padding .3s}
+.zlist li:last-child{border-bottom:1px solid var(--line)}
+.zlist li:hover{padding-left:10px}
+.zlist .n{font-size:13px;color:var(--mute);letter-spacing:.1em}
+.zlist .t{font-size:clamp(22px,2.4vw,30px);letter-spacing:-.02em}
+.zlist .d{color:var(--mute);font-size:17px}
+.zlist .mini{display:flex;gap:0}
+@media(max-width:760px){.zlist li{grid-template-columns:40px 1fr;gap:6px 14px}.zlist .d{grid-column:2}.zlist .mini{grid-column:2}}
+
+/* 05 interfaces */
+.ifc{background:var(--soft)}
+.block{margin-top:90px}
+.block .bt{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap;margin-bottom:26px}
+.block .bt small{font-size:12px;letter-spacing:.16em;color:var(--mute)}
+.block .bt h3{font-size:clamp(28px,3.4vw,44px);font-weight:500;letter-spacing:-.03em;margin:8px 0 8px}
+.block .bt p{color:var(--mute);font-size:17px;max-width:44ch}
+.screenframe{border-radius:24px;overflow:hidden;background:#e4e6e8;aspect-ratio:1280/800;position:relative}
+.screenframe iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.appgrid{display:grid;grid-template-columns:minmax(0,1fr) 342px;gap:64px;align-items:center}
+.phone{width:342px;max-width:100%;border-radius:48px;border:9px solid #111;overflow:hidden;position:relative;background:#fff;box-shadow:0 30px 60px -28px #0006}
+.phone iframe{position:absolute;left:0;top:0;width:402px;height:874px;border:0;transform-origin:0 0}
+.camgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:64px;align-items:center}
+.campos{position:relative;border-radius:20px;overflow:hidden;background:#f6f7ff}
+.campos video,.campos img{width:100%;display:block}
+.campos video{position:absolute;inset:0;height:100%;object-fit:cover}
+@media(max-width:900px){.appgrid,.camgrid{grid-template-columns:minmax(0,1fr);gap:36px}.phone{margin:0 auto}}
+
+/* 06 principles */
+.prin{margin-top:70px;display:grid;grid-template-columns:repeat(3,1fr);gap:0 48px}
+.prin div{border-top:1px solid var(--line);padding:22px 0 30px}
+.prin b{display:block;font-size:19px;font-weight:500;letter-spacing:-.01em}
+.prin span{color:var(--mute);font-size:15.5px}
+.privrow{margin-top:90px;display:grid;grid-template-columns:repeat(4,1fr);gap:28px;padding:36px 0 0;border-top:1px solid var(--ink)}
+.privrow b{display:block;font-size:12px;font-weight:500;letter-spacing:.16em;text-transform:uppercase;color:var(--ac-deep);margin-bottom:8px}
+.privrow span{color:var(--mute);font-size:15.5px}
+@media(max-width:900px){.prin{grid-template-columns:1fr 1fr}.privrow{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.prin,.privrow{grid-template-columns:1fr}}
+.closing{text-align:center;padding:180px 0 150px}
+.closing h2{margin-left:auto;margin-right:auto;max-width:14ch}
+footer{border-top:1px solid var(--line);padding:28px 0;font-size:12px;letter-spacing:.14em;color:var(--mute)}
+footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+
+#ov{position:fixed;inset:0;background:rgba(20,22,26,.6);display:none;align-items:center;justify-content:center;padding:16px;z-index:100}
+#ov.on{display:flex}
+#box{position:relative;width:min(960px,100%);height:min(700px,90vh);border-radius:24px;overflow:hidden;background:#e7e7e9}
+#box iframe{width:100%;height:100%;border:0;display:block}
+#close{position:absolute;top:12px;right:12px;z-index:2;background:#fff;border:0;border-radius:999px;padding:10px 18px;cursor:pointer}
+
+/* expandable concept */
+.cbtn{width:100%;display:flex;align-items:center;justify-content:space-between;gap:20px;background:none;border:0;border-top:1px solid var(--line);padding:26px 0;cursor:pointer;text-align:left;font-size:clamp(20px,2.2vw,28px);letter-spacing:-.02em}
+.cbtn .plus{width:26px;height:26px;position:relative;flex:none;transition:transform .35s}
+.cbtn .plus::before,.cbtn .plus::after{content:"";position:absolute;background:var(--ink);border-radius:2px}
+.cbtn .plus::before{left:0;right:0;top:calc(50% - 1.5px);height:3px}.cbtn .plus::after{top:0;bottom:0;left:calc(50% - 1.5px);width:3px}
+.cbtn[aria-expanded=true] .plus{transform:rotate(45deg)}
+.cpanel{display:grid;grid-template-rows:0fr;transition:grid-template-rows .6s cubic-bezier(.2,.8,.2,1)}
+.cpanel.open{grid-template-rows:1fr}
+.cpanel>div{overflow:hidden}
+.cpanel .inner{padding:10px 0 50px}
+.cnote{color:var(--mute);font-size:17px;max-width:52ch;margin-bottom:28px}
+.pdfframe{margin-top:22px;border-radius:20px;overflow:hidden;background:#f1f3f2;aspect-ratio:16/9}
+.pdfframe iframe{width:100%;height:100%;border:0}
+.pdfacts{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+/* detail on hover */
+.more{display:block;font-style:normal;color:var(--mute);font-size:14.5px;max-height:0;opacity:0;overflow:hidden;transition:max-height .4s,opacity .4s,margin .4s}
+.zlist li:hover .more,.zlist li:focus-within .more,.zlist li:focus .more,.prin>div:hover .more,.prin>div:focus .more,.privrow>div:hover .more,.privrow>div:focus .more{max-height:140px;opacity:1;margin-top:8px}
+.zlist li .d{display:block}
+.prin>div,.privrow>div,.zlist li{outline:none}
+.metaline{font-size:11.5px;letter-spacing:.14em;color:var(--mute);margin-top:14px}
+/* floating avatars */
+.floatav{position:fixed;z-index:6;width:84px;height:84px;pointer-events:none;opacity:.92;animation:bob 7s ease-in-out infinite}
+.floatav.a{left:14px;bottom:12%}.floatav.b{right:14px;top:22%;animation-delay:-3s;animation-duration:8.5s}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-16px) rotate(2deg)}}
+@media(max-width:1340px),(prefers-reduced-motion:reduce){.floatav{display:none}}
+.reveal{opacity:0;transform:translateY(24px);transition:opacity .9s,transform .9s}
+.reveal.in{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}}
+</style>
+</head>
+<body>
+<noscript><style>#loader{display:none}html.lock{overflow:auto}</style></noscript>
+<div id="loader" role="status" aria-label="Loading MovI">
+  <div class="lo-wrap">
+    <div class="lo-orbit" aria-hidden="true">
+      <i style="--s:120px;--c:#f9b9d1;--r:170px;--t:11s;--d:0s"></i>
+      <i style="--s:96px;--c:#9cc9f7;--r:190px;--t:15s;--d:-4s;--dir:reverse"></i>
+      <i style="--s:130px;--c:#a8e6cf;--r:150px;--t:13s;--d:-7s"></i>
+      <i style="--s:84px;--c:#d3bdf0;--r:205px;--t:17s;--d:-2s;--dir:reverse"></i>
+      <i style="--s:100px;--c:#f6dcae;--r:135px;--t:12s;--d:-9s"></i>
+      <i style="--s:72px;--c:#8fe3df;--r:220px;--t:19s;--d:-12s"></i>
+      <i style="--s:88px;--c:#c9d3e6;--r:180px;--t:14s;--d:-5s;--dir:reverse"></i>
+    </div>
+    <svg class="lo-logo" viewBox="40 30 1390 430" role="img" aria-label="MovI"><use href="#movi-logo"/></svg>
+    <span class="lo-txt">LOADING EXPERIENCE</span>
+  </div>
+</div>
+<div class="floatav a" id="fa0" aria-hidden="true"></div><div class="floatav b" id="fa1" aria-hidden="true"></div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="movi-logo" viewBox="40 30 1390 430">
+    <g fill="#222222">
+      <path d="M61,144 L61,436 L141,436 L142,276 L198,436 L265,435 L320,277 L321,435 L402,435 L402,144 L304,144 L232,333 L159,145 Z"/>
+      <path d="M756,144 L856,435 L959,436 L1060,144 L974,145 L914,340 L908,354 L842,145 Z"/>
+      <path d="M1312,356 L1312,439 L1407,439 L1407,356 Z"/>
+    </g>
+    <image x="428" y="111" width="342" height="337" href="assets/logo/char-blue.webp"/>
+    <image x="1048" y="216" width="245" height="232" href="assets/logo/char-teal.webp"/>
+    <image x="1099" y="45" width="160" height="171" href="assets/logo/char-red.webp"/>
+  </symbol>
+</svg>
+
+<header>
+  <div class="wrap">
+    <nav class="nav" id="nav" aria-label="Main">
+      <a class="brand" href="#home" aria-label="MovI — home"><svg viewBox="40 30 1390 430" role="img" aria-label="MovI"><use href="#movi-logo"/></svg></a>
+      <ul>
+        <li><a href="#system">The system</a></li>
+        <li><a href="#avatars">Avatars</a></li>
+        <li><a href="#journey">MovI system</a></li>
+        <li><a href="#experience">Personal zones</a></li>
+        <li><a href="#prototype">Interfaces</a></li>
+        <li><a href="#about">About</a></li>
+      </ul>
+      <a class="btn cta" href="#prototype">Explore interfaces ↗</a>
+      <button class="menu" id="menu" aria-label="Menu" aria-expanded="false">☰</button>
+    </nav>
+  </div>
+</header>
+
+<main id="home">
+<div class="hero">
+  <div class="wrap">
+    <div class="brandrow">
+      <svg class="biglogo" viewBox="40 30 1390 430" role="img" aria-label="MovI"><use href="#movi-logo"/></svg>
+      <aside class="nameblock" aria-label="About the name">
+        <span class="eyebrow">The name</span>
+        <h1>Moving <span>+</span> I</h1>
+        <p>The motion of a journey and the individuality of each passenger: a personalised ride that adapts to the person in every seat.</p>
+      </aside>
+    </div>
+    <div class="actions">
+      <a class="btn" href="#system">Explore the system ↘</a>
+      <a class="btn ghost" href="#prototype">View the interfaces ↗</a>
+    </div>
+    <div class="cabinstage reveal"><iframe src="cabin-map-3d.html" title="Interactive 3D Cabin Map"></iframe></div>
+    <div class="cabincap">ONE CABIN · FOUR ZONES · MANY IDENTITIES</div>
+  </div>
+</div>
+
+<!-- 01 -->
+<section id="system">
+  <div class="wrap center">
+    <div class="eyebrow">01</div>
+    <h2>One system · many personal zones</h2>
+    <p class="lead">One connected system recognises each passenger and adapts their individual space throughout the journey.</p>
+    <div class="hub reveal" id="hub"><div id="hubmount"></div><div class="hubtip" id="hubtip" role="status"><b></b><span></span></div></div>
+  </div>
+</section>
+
+<!-- 02 -->
+<section id="avatars">
+  <div class="wrap">
+    <div class="avhead">
+      <div>
+        <div class="eyebrow">02 / Avatars</div>
+        <h2>A familiar face for every passenger.</h2>
+        <p class="lead">Colour says who you are. The avatar lets the cabin show it.</p>
+      </div>
+      <div class="signnote reveal">
+        <div class="eyebrow">Concept</div>
+        <h3>Road signs, turned into avatars.</h3>
+        <p>MovI is about cars, so its characters begin on the road: traffic-sign shapes reimagined as approachable companions.</p>
+        <div class="shapes" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      </div>
+    </div>
+
+    <div class="stage">
+      <article class="acard t reveal">
+        <div class="fwrap" data-face="0"></div>
+        <h3>Fluffy Teal</h3><div class="sub">Rounded-square sign</div>
+        <p>Calm and soft. Breathes, blinks and follows your gaze.</p>
+        <div class="row"><button class="pill" data-act="intro">Look around</button><button class="pill" data-act="mirror" aria-pressed="false">Follow cursor</button></div>
+      </article>
+      <article class="acard h reveal">
+        <div class="fwrap" data-face="1"></div>
+        <h3>Hex Puff</h3><div class="sub">Hexagon sign</div>
+        <p>Warm coral core, frosted fur. Turn it around in 3D.</p>
+        <div class="row"><button class="pill" data-act="intro">Look around</button><button class="pill coral" id="open3d">Rotate in 3D</button></div>
+      </article>
+    </div>
+
+    <div class="concept" style="display:block;padding-top:0;margin-top:80px;border:0">
+      <button class="cbtn" id="cbtn" aria-expanded="false" aria-controls="cpanel"><span>Avatar development · concept design</span><i class="plus"></i></button>
+      <div class="cpanel" id="cpanel"><div><div class="inner">
+        <p class="cnote">The first concept turns familiar road-sign silhouettes into expressive companions, with reactions for cold, warm and sleep mode and a set of accessories.</p>
+        <div class="states">
+          <div class="viewer" id="viewer" role="img" aria-label="Avatar concept boards">
+            <img class="on" src="assets/concept/p01.webp" alt="Avatar family">
+            <img src="assets/concept/p02.webp" alt="Cold" loading="lazy">
+            <img src="assets/concept/p03.webp" alt="Warm" loading="lazy">
+            <img src="assets/concept/p04.webp" alt="Sleep" loading="lazy">
+            <img src="assets/concept/p05.webp" alt="Accessories" loading="lazy">
+          </div>
+          <div class="statetext">
+            <div class="tabs" role="tablist" aria-label="Avatar states">
+              <button role="tab" aria-selected="true" data-i="0">Family</button>
+              <button role="tab" aria-selected="false" data-i="1">Cold</button>
+              <button role="tab" aria-selected="false" data-i="2">Warm</button>
+              <button role="tab" aria-selected="false" data-i="3">Sleep</button>
+              <button role="tab" aria-selected="false" data-i="4">Accessories</button>
+            </div>
+            <h3 id="st">The family</h3>
+            <p id="sp">Seven characters, one road-sign language.</p>
+          </div>
+        </div>
+        <button class="cbtn" id="pbtn" aria-expanded="false" aria-controls="ppanel" style="margin-top:50px"><span>Original concept PDF · working stage</span><i class="plus"></i></button>
+        <div class="cpanel" id="ppanel"><div><div class="inner" style="padding-bottom:10px">
+          <div class="pdfframe" id="pdfframe"></div>
+          <div class="pdfacts"><a class="btn teal" href="avatar-concept.html">Open concept pages ↗</a><a class="btn ghost" href="roadsigns.pdf" target="_blank" rel="noopener">Open PDF in a new tab ↗</a></div>
+        </div></div></div>
+      </div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 03 -->
+<section class="evo" id="journey">
+  <div class="wrap">
+    <div class="eyebrow">03</div>
+    <h2>The MovI system</h2>
+    <p class="lead">From initial research to a passenger-aware cabin experience.</p>
+    <div class="evogrid">
+      <div class="iso reveal" id="iso"></div>
+      <div class="evopanel" id="evopanel" aria-live="polite">
+        <div class="k" id="ek">HOVER A LAYER</div>
+        <h3 id="en">Six stages</h3>
+        <p id="et">Move across the layers to explore how the idea became MovI.</p>
+        <div class="meta" id="em"></div>
+        <div class="evonav"><button id="eprev" aria-label="Previous stage">←</button><span id="ecount">01 — 06</span><button id="enext" aria-label="Next stage">→</button></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 04 -->
+<section id="experience">
+  <div class="wrap">
+    <div class="eyebrow">04 / Personal zones</div>
+    <h2>One cabin. Different experiences.</h2>
+    <ul class="zlist">
+      <li tabindex="0"><span class="n">01</span><span class="t">Ambient light</span><span class="d">A local glow confirms who sits where.<em class="more">Four indirect zones use a low-intensity glow to confirm recognition and communicate a passenger state without distracting the driver.</em></span><span></span></li>
+      <li tabindex="0"><span class="n">02</span><span class="t">Screen</span><span class="d">Personal content, your avatar.<em class="more">Passenger-facing screens carry personal content, the passenger’s avatar and preferences while the shared interface stays calm and readable.</em></span><span></span></li>
+      <li tabindex="0"><span class="n">03</span><span class="t">Sound</span><span class="d">Audio stays in your zone.<em class="more">Audio can stay within a passenger’s own zone. If someone is sleeping, only the affected side should be considered.</em></span><span></span></li>
+      <li tabindex="0"><span class="n">04</span><span class="t">Comfort</span><span class="d">Seat and temperature, per person.<em class="more">Local seat and temperature adjustments support individual comfort. The avatar shows when it is too cold, too warm or time to sleep.</em></span><span></span></li>
+      <li tabindex="0"><span class="n">05</span><span class="t">Cabin Map</span><span class="d">Who sits where, at a glance.<em class="more">A compact driver-facing overview shows who sits where, with each passenger’s avatar, and relevant states such as sleeping or Guest mode.</em></span><span class="mini" data-mini="both"></span></li>
+      <li tabindex="0"><span class="n">06</span><span class="t">Personal profile</span><span class="d">One colour, one avatar, any seat.<em class="more">One person keeps one colour, one avatar and consistent preferences across journeys, regardless of which seat they occupy.</em></span><span class="mini" data-mini="0"></span></li>
+      <li tabindex="0"><span class="n">07</span><span class="t">Guest mode</span><span class="d">Neutral and temporary.<em class="more">Guests receive a neutral Champagne default. Their information is temporary and is not stored as a profile.</em></span><span></span></li>
+      <li tabindex="0"><span class="n">08</span><span class="t">Readable cues</span><span class="d">Never colour alone.<em class="more">Names, seat position and clear motion or screen cues support accessibility.</em></span><span></span></li>
+    </ul>
+  </div>
+</section>
+
+<!-- 05 -->
+<section class="ifc" id="prototype">
+  <div class="wrap">
+    <div class="eyebrow">05 / Interfaces</div>
+    <h2>Two sides of the MovI experience.</h2>
+
+    <div class="block reveal">
+      <div class="bt">
+        <div><small>01 / IN-CAR DISPLAY</small><h3>In-car screen</h3><p>Rear-seat prototype: welcome, media, navigation, comfort and Cabin Map. A design preview, not a production vehicle interface.</p><div class="metaline">PRETENDARD · 11.6″ REAR DISPLAY · 12.3″ FRONT REFERENCE</div></div>
+        <a class="btn ghost" href="screen-prototype.html" target="_blank" rel="noopener">Open full screen ↗</a>
+      </div>
+      <div class="screenframe"><iframe src="screen-prototype.html" title="Interactive in-car seat screen prototype" loading="lazy"></iframe></div>
+    </div>
+
+    <div class="block reveal">
+      <div class="appgrid">
+        <div>
+          <small style="font-size:12px;letter-spacing:.16em;color:var(--mute)">02 / COMPANION APP</small>
+          <h3 style="font-size:clamp(28px,3.4vw,44px);font-weight:500;letter-spacing:-.03em;margin:8px 0 12px">Cabin — your car knows you.</h3>
+          <p style="color:var(--mute);font-size:17px;max-width:36ch">Profile enrolment, avatar, preferences and privacy controls — settings that travel with you.</p>
+          <p style="margin-top:28px"><a class="btn ghost" href="app-prototype.html" target="_blank" rel="noopener">Open full app ↗</a></p>
+        </div>
+        <div class="phone" id="phone"><iframe src="app-prototype.html" title="Cabin companion app prototype" loading="lazy"></iframe></div>
+      </div>
+    </div>
+
+    <div class="block reveal">
+      <div class="camgrid">
+        <div>
+          <small style="font-size:12px;letter-spacing:.16em;color:var(--mute)">03 / CAMERA RECOGNITION</small>
+          <h3 style="font-size:clamp(28px,3.4vw,44px);font-weight:500;letter-spacing:-.03em;margin:8px 0 12px">Test the recognition flow.</h3>
+          <p style="color:var(--mute);font-size:17px;max-width:36ch">Two seats, two screens: each screen follows the person in that seat. A local demo, not connected to a real vehicle.</p>
+          <p style="margin-top:28px"><a class="btn teal" href="prototype.html">Open prototype ↗</a></p>
+        </div>
+        <div class="campos"><img src="assets/camera-prototype-poster.webp" alt="Camera recognition prototype" loading="lazy"><video src="assets/camera-prototype-preview.mp4" autoplay muted loop playsinline onerror="this.remove()"></video></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 06 -->
+<section id="decisions">
+  <div class="wrap">
+    <div class="eyebrow">06 / Design decisions</div>
+    <h2>Designed around real cabin behaviour.</h2>
+    <div class="prin">
+      <div tabindex="0"><b>Camera, not fingerprint</b><span>Uses the existing interior camera.</span><em class="more">Use the existing interior camera rather than adding a new fingerprint or NFC interaction.</em></div>
+      <div tabindex="0"><b>Family car first</b><span>Different needs, one cabin.</span><em class="more">Begin with a shared family vehicle where passenger needs and preferences can differ at the same time.</em></div>
+      <div tabindex="0"><b>Passenger-level logic</b><span>Follows the person, not the seat.</span><em class="more">Personalisation follows the person and the occupied seat zone, not a fixed seat owner.</em></div>
+      <div tabindex="0"><b>Cabin Map, now in 3D</b><span>Clear first, deeper second.</span><em class="more">Started as a clear, compact 2D map; the 3D view now adds depth while keeping seats and states easy to read.</em></div>
+      <div tabindex="0"><b>Four indirect light zones</b><span>Away from the driver’s view.</span><em class="more">Keep light local and away from the driver’s field of view.</em></div>
+      <div tabindex="0"><b>One colour, one character</b><span>Champagne plus eight colours.</span><em class="more">Champagne as a neutral default plus eight passenger colours, with a road-sign avatar for each person, supported by non-colour cues.</em></div>
+      <div tabindex="0"><b>Safety over preference</b><span>Settings never override safety.</span><em class="more">Personal settings never override safety. The system should warn before limiting an affected zone.</em></div>
+      <div tabindex="0"><b>Privacy by default</b><span>Consent, local, no guest data.</span><em class="more">Consent for enrolment, local processing as the intended direction, and no saved Guest data.</em></div>
+      <div tabindex="0"><b>A calm interface</b><span>Restrained feedback, few menus.</span><em class="more">Use restrained feedback and avoid unsolicited assistant interruptions or unnecessary menus.</em></div>
+    </div>
+    <div class="privrow">
+      <div tabindex="0"><b>Consent</b><span>Opt-in face enrolment.</span><em class="more">Face enrolment is opt-in. Passengers can manage or delete their profile.</em></div>
+      <div tabindex="0"><b>Guest privacy</b><span>Nothing saved.</span><em class="more">Guest mode uses a temporary neutral state; guest information is not saved.</em></div>
+      <div tabindex="0"><b>Local-first</b><span>In-car processing.</span><em class="more">In-car processing is the intended direction, with no unnecessary cloud profile transfer.</em></div>
+      <div tabindex="0"><b>Accessible</b><span>Colour never alone.</span><em class="more">Names, position and interface cues complement colour and character; colour alone never carries meaning.</em></div>
+    </div>
+  </div>
+</section>
+
+<section class="closing" id="about">
+  <div class="wrap">
+    <div class="eyebrow">Moving + I</div>
+    <h2>One journey. Everyone in their own space.</h2>
+    <a class="btn" href="#home">Back to the beginning ↑</a>
+  </div>
+</section>
+</main>
+
+<footer><div class="wrap"><span>MovI · TEAM A · K-ARTS</span><span>MINA · AZHAR · ALINA</span><span>CONTEXTUAL MOBILITY UX · 2026</span></div></footer>
+
+<div id="ov" role="dialog" aria-modal="true" aria-label="Hex Puff 3D"><div id="box"><button id="close">Close ✕</button></div></div>
+
+<script>
+(function(){
+const NS='http://www.w3.org/2000/svg';
+const mk=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e};
+
+/* nav */
+const nav=document.getElementById('nav'),menu=document.getElementById('menu');
+menu.onclick=()=>{const o=nav.classList.toggle('open');menu.setAttribute('aria-expanded',o)};
+nav.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{nav.classList.remove('open');menu.setAttribute('aria-expanded','false')}));
+
+/* reveal */
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12});
+document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+
+/* ---------- loader ---------- */
+const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const loader=document.getElementById('loader'),L0=performance.now();let hid=false;
+function hideLoader(){if(hid)return;hid=true;const wait=Math.max(0,(reduce?250:2400)-(performance.now()-L0));
+  setTimeout(()=>{loader.classList.add('done');document.documentElement.classList.remove('lock');setTimeout(()=>loader.remove(),1100)},wait)}
+if(document.readyState==='complete')hideLoader();else addEventListener('load',hideLoader);
+setTimeout(hideLoader,5500);
+
+/* ---------- 01 interactive hub ---------- */
+const ND=[
+ {n:'camera senses',c:'#f48fb1',c2:'#fde1ec',d:'The interior camera recognises who sits where and links identity to the occupied seat.'},
+ {n:'profile',c:'#00c4c4',c2:'#c9f3f1',d:'One colour, one avatar and your preferences — in any seat you take.'},
+ {n:'seat = zone',c:'#e8c08a',c2:'#faecd6',d:'The occupied seat becomes your personal zone, not a fixed owner’s.'},
+ {n:'light',c:'#5aa9f0',c2:'#d3e8fc',d:'Four indirect zones confirm recognition and show state, away from the driver’s view.'},
+ {n:'screen',c:'#b48de0',c2:'#e6d9f6',d:'Your content and avatar on your screen; the shared interface stays calm.'},
+ {n:'sound',c:'#a9b6cc',c2:'#e3e8f0',d:'Audio stays in your zone. If someone sleeps, only that side is considered.'},
+ {n:'comfort',c:'#66cc99',c2:'#d2f1e2',d:'Seat and temperature adjust locally. The avatar shows cold, warm or sleep.'}];
+const LAYOUT={
+ wide:{vb:[1100,640],c:[550,320],rx:385,ry:225,r:30,hr:64,fs:22,off:0},
+ narrow:{vb:[600,780],c:[300,390],rx:215,ry:290,r:22,hr:54,fs:19,off:0}};
+const hub=document.getElementById('hub'),mount=document.getElementById('hubmount'),tip=document.getElementById('hubtip');
+let H=null,hmode='',active=null,drag=false,ptr=null,raf=0;
+function buildHub(){
+  const m=innerWidth<720?'narrow':'wide';if(m===hmode)return;hmode=m;const Ly=LAYOUT[m];mount.innerHTML='';
+  const svg=mk('svg',{viewBox:'0 0 '+Ly.vb[0]+' '+Ly.vb[1],role:'group','aria-label':'MovI system diagram'},mount);
+  const defs=mk('defs',{},svg);
+  const f=mk('filter',{id:'hb',x:'-80%',y:'-80%',width:'260%',height:'260%'},defs);mk('feGaussianBlur',{stdDeviation:m==='wide'?6:4.5},f);
+  const f2=mk('filter',{id:'hb2',x:'-50%',y:'-50%',width:'200%',height:'200%'},defs);mk('feGaussianBlur',{stdDeviation:m==='wide'?9:7},f2);
+  ND.forEach((n,i)=>{const g=mk('radialGradient',{id:'g'+i,cx:'38%',cy:'34%',r:'70%'},defs);mk('stop',{offset:'0',color:'#fff','stop-color':'#ffffff','stop-opacity':.9},g);mk('stop',{offset:'.45','stop-color':n.c2},g);mk('stop',{offset:'1','stop-color':n.c},g)});
+  const hg=mk('radialGradient',{id:'gh',cx:'38%',cy:'34%',r:'70%'},defs);mk('stop',{offset:'0','stop-color':'#fff','stop-opacity':.95},hg);mk('stop',{offset:'.5','stop-color':'#bdeed7'},hg);mk('stop',{offset:'1','stop-color':'#66cc99'},hg);
+  const [cx,cy]=Ly.c;H={Ly,svg,hx:cx,hy:cy,tx:cx,ty:cy,nodes:[],lines:[]};
+  ND.forEach((n,i)=>{const a=-Math.PI/2+i*2*Math.PI/ND.length;
+    const rx=cx+Math.cos(a)*Ly.rx,ry=cy+Math.sin(a)*Ly.ry;
+    H.lines.push(mk('path',{class:'spoke'},svg));
+    const g=mk('g',{class:'nd',tabindex:0,role:'button','aria-label':n.n},svg);
+    const hit=mk('circle',{r:Ly.r*2.2,fill:'transparent'},g);
+    const orb=mk('circle',{r:Ly.r,fill:'url(#g'+i+')',filter:'url(#hb)'},g);
+    const t=mk('text',{'font-size':Ly.fs},g);t.textContent=n.n;
+    H.nodes.push({g,hit,orb,t,rx,ry,x:rx,y:ry,s:1,i});
+    g.addEventListener('mouseenter',()=>setActive(i));g.addEventListener('focus',()=>setActive(i));
+    g.addEventListener('click',e=>{e.stopPropagation();setActive(i)});
+    g.addEventListener('mouseleave',()=>{if(!drag)setActive(null)});g.addEventListener('blur',()=>setActive(null));
+  });
+  const hgp=mk('g',{class:'hubg'},svg);
+  mk('circle',{r:Ly.hr*1.9,fill:'transparent'},hgp);
+  H.hub=mk('circle',{r:Ly.hr,fill:'url(#gh)',filter:'url(#hb2)'},hgp);
+  H.ht=mk('text',{class:'hubtxt'},hgp);H.ht.textContent='MovI';
+  H.hh=mk('text',{class:'hubhint'},hgp);H.hh.textContent='DRAG';
+  H.hg=hgp;
+  const toVB=e=>{const r=svg.getBoundingClientRect();return[(e.clientX-r.left)*Ly.vb[0]/r.width,(e.clientY-r.top)*Ly.vb[1]/r.height]};
+  hgp.addEventListener('pointerdown',e=>{drag=true;hgp.classList.add('drag');hgp.setPointerCapture(e.pointerId);e.preventDefault();const[p,q]=toVB(e);H.ox=p-H.hx;H.oy=q-H.hy;setActive(null)});
+  hgp.addEventListener('pointermove',e=>{if(!drag)return;const[p,q]=toVB(e);let dx=p-H.ox-cx,dy=q-H.oy-cy;const d=Math.hypot(dx,dy),mx=Ly.hr*2.1;if(d>mx){dx*=mx/d;dy*=mx/d}H.tx=cx+dx;H.ty=cy+dy});
+  const end=()=>{drag=false;hgp.classList.remove('drag');H.tx=cx;H.ty=cy};
+  hgp.addEventListener('pointerup',end);hgp.addEventListener('pointercancel',end);
+  svg.addEventListener('pointermove',e=>{ptr=toVB(e)});
+  svg.addEventListener('click',()=>setActive(null));
+  if(!raf)raf=requestAnimationFrame(tick);
+}
+function setActive(i){active=i;const n=i==null?null:ND[i];
+  if(n){tip.querySelector('b').innerHTML='<i style="--dot:'+n.c+'"></i>'+n.n;tip.querySelector('span').textContent=n.d;tip.classList.add('on')}else tip.classList.remove('on')}
+hub.addEventListener('mouseleave',()=>{if(!drag){setActive(null);ptr=null}});
+let t0=performance.now();
+function tick(now){raf=requestAnimationFrame(tick);if(!H)return;
+  const k=reduce?1:.13,Ly=H.Ly,[cx,cy]=Ly.c;
+  H.hx+=(H.tx-H.hx)*(reduce?1:.16);H.hy+=(H.ty-H.hy)*(reduce?1:.16);
+  const tt=(now-t0)/1000,br=reduce?0:Math.sin(tt*1.2)*.025;
+  H.hub.setAttribute('cx',H.hx);H.hub.setAttribute('cy',H.hy);H.hub.setAttribute('r',Ly.hr*(1+br));
+  H.hg.querySelector('circle').setAttribute('cx',H.hx);H.hg.querySelector('circle').setAttribute('cy',H.hy);
+  H.ht.setAttribute('x',H.hx);H.ht.setAttribute('y',H.hy+(Ly.hr>60?2:0));H.hh.setAttribute('x',H.hx);H.hh.setAttribute('y',H.hy+Ly.hr*.62);
+  const ax=active!=null?H.nodes[active].rx:0,ay=active!=null?H.nodes[active].ry:0;
+  H.nodes.forEach((n,i)=>{let tx=n.rx+(H.hx-cx)*.35,ty=n.ry+(H.hy-cy)*.35,ts=1+(reduce?0:Math.sin(tt*.9+i)*.035);
+    if(active!=null){if(i===active){ts=1.75;if(ptr){tx+=Math.max(-16,Math.min(16,(ptr[0]-n.rx)*.18));ty+=Math.max(-16,Math.min(16,(ptr[1]-n.ry)*.18))}}
+      else{const dx=n.rx-ax,dy=n.ry-ay,d=Math.hypot(dx,dy)||1,p=Math.max(0,1-d/(Ly.rx*.9))*34;tx+=dx/d*p;ty+=dy/d*p;ts=.88}}
+    n.x+=(tx-n.x)*k;n.y+=(ty-n.y)*k;n.s+=(ts-n.s)*k;
+    const r=Ly.r*n.s;n.orb.setAttribute('cx',n.x);n.orb.setAttribute('cy',n.y);n.orb.setAttribute('r',r);
+    n.hit.setAttribute('cx',n.x);n.hit.setAttribute('cy',n.y);
+    n.t.setAttribute('x',n.x);n.t.setAttribute('y',n.y-r-12);n.t.style.opacity=active==null||active===i?1:.55;
+    const bend=(i%2?1:-1)*18,mx=(H.hx+n.x)/2,my=(H.hy+n.y)/2,ddx=n.x-H.hx,ddy=n.y-H.hy,dl=Math.hypot(ddx,ddy)||1;
+    const sx=H.hx+ddx/dl*Ly.hr*.95,sy=H.hy+ddy/dl*Ly.hr*.95,ex=n.x-ddx/dl*(r+6),ey=n.y-ddy/dl*(r+6);
+    H.lines[i].setAttribute('d','M'+sx+','+sy+' Q'+(mx-ddy/dl*bend)+','+(my+ddx/dl*bend)+' '+ex+','+ey);
+    const on=active===i;H.lines[i].style.stroke=on?ND[i].c:'';H.lines[i].style.strokeWidth=on?3:'';H.lines[i].style.opacity=active==null||on?1:.35});
+  if(active!=null){const n=H.nodes[active],r=H.svg.getBoundingClientRect(),hr=hub.getBoundingClientRect(),sc=r.width/Ly.vb[0];
+    const px=r.left-hr.left+n.x*sc,py=r.top-hr.top+n.y*sc,rr=Ly.r*n.s*sc,tw=tip.offsetWidth,th=tip.offsetHeight;
+    let x,y;const dx=n.x-H.hx,dy=n.y-H.hy;
+    if(Math.abs(dx)>Ly.rx*.25){x=dx>0?px+rr+16:px-rr-16-tw;y=py-th/2}else{x=px-tw/2;y=dy<0?py-rr-th-40:py+rr+22}
+    x=Math.max(0,Math.min(hr.width-tw,x));y=Math.max(0,Math.min(hr.height-th,y));
+    tip.style.transform='translate('+x+'px,'+y+'px)'}}
+buildHub();addEventListener('resize',buildHub);
+
+/* ---------- 03 six-layer system ---------- */
+const EV=[
+ ['observe','#f48fb1','#fbc9dc','Hyundai UX Studio Seoul: doors, seats, SDV, visual experience and cabin interaction.','FIELD VISIT · 05 OCT'],
+ ['frame','#5aa9f0','#aed3f7','One focus: the individual passenger in a shared family car.','FOCUS'],
+ ['imagine','#8c9bb5','#dbe0e9','Scenarios: swapping seats, welcoming guests, a sleeping passenger.','SCENARIOS'],
+ ['choreograph','#b48de0','#d9c6ee','Light, screen, sound and avatar states as one calm response.','INTERACTION'],
+ ['prototype','#00b4b4','#80e0de','Screen, app, 3D Cabin Map and camera recognition.','PROTOTYPES'],
+ ['result','#4fbf88','#b0e6cd','A cabin where every seat feels personal.','CONCEPT']];
+const iso=document.getElementById('iso');
+const isvg=mk('svg',{viewBox:'20 60 800 640',role:'group','aria-label':'Six overlapping layers'},iso);
+const cxs=300,HW=260,HH=64,STEP=84,Y0=150;
+const lay=[];
+for(let i=EV.length-1;i>=0;i--){
+  const y=Y0+i*STEP;const g=mk('g',{class:'lay',tabindex:0,role:'button','aria-label':EV[i][0]},isvg);
+  mk('polygon',{points:cxs+','+(y-HH)+' '+(cxs+HW)+','+y+' '+cxs+','+(y+HH)+' '+(cxs-HW)+','+y,fill:EV[i][2],opacity:.9},g);
+  const t=mk('text',{class:'lbl',x:cxs+HW+18,y:y+8,fill:EV[i][1]},g);t.textContent=EV[i][0];
+  g.addEventListener('mouseenter',()=>{hov=i;renderEv()});g.addEventListener('mouseleave',()=>{hov=null;renderEv()});
+  g.addEventListener('focus',()=>{hov=i;renderEv()});g.addEventListener('blur',()=>{hov=null;renderEv()});
+  g.addEventListener('click',()=>{pin=pin===i?null:i;renderEv()});
+  g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pin=pin===i?null:i;renderEv()}});
+  lay[i]=g}
+let hov=null,pin=null,spread=false;
+const P={k:document.getElementById('ek'),n:document.getElementById('en'),t:document.getElementById('et'),m:document.getElementById('em'),c:document.getElementById('ecount'),panel:document.getElementById('evopanel')};
+function renderEv(){const sel=hov!=null?hov:pin;
+  lay.forEach((g,i)=>{const lift=sel===i?-34:0,sc=sel===i?1.05:1,collapse=spread?0:(2.5-i)*STEP*.85;
+    g.style.transform='translateY('+(collapse+lift)+'px) scale('+sc+')';
+    g.style.opacity=sel==null||sel===i?1:.72;g.classList.toggle('sel',sel===i);
+    g.querySelector('text').style.fontWeight=sel===i?'700':'400'});
+  if(sel==null){P.k.textContent='HOVER A LAYER';P.n.textContent='Six stages';P.n.style.setProperty('--cc','');P.t.textContent='Move across the layers to explore how the idea became MovI.';P.m.textContent='';P.c.textContent='01 — 06'}
+  else{const e=EV[sel];P.k.textContent='STAGE 0'+(sel+1)+' / 06';P.n.textContent=e[0][0].toUpperCase()+e[0].slice(1);P.n.style.setProperty('--cc',e[1]);P.t.textContent=e[3];P.m.textContent=e[4];P.c.textContent='0'+(sel+1)+' — 06'}}
+renderEv();
+new IntersectionObserver((es,o)=>{if(es[0].isIntersecting){setTimeout(()=>{spread=true;renderEv()},250);o.disconnect()}},{threshold:.3}).observe(iso);
+document.getElementById('eprev').onclick=()=>{pin=pin==null?5:(pin+5)%6;renderEv()};
+document.getElementById('enext').onclick=()=>{pin=pin==null?0:(pin+1)%6;renderEv()};
+
+/* ---------- avatars ---------- */
+const AV=[
+ {body:'assets/avatars/teal-body.webp',eyes:'assets/avatars/teal-eyes.webp',o:[53.1,48.6]},
+ {body:'assets/avatars/hexpuff-body.webp',eyes:'assets/avatars/hexpuff-eyes.webp',o:[43.3,58.3]}];
+const T0=performance.now();
+function face(a,sz,intro){
+  const now=performance.now(),bl='animation-delay:-'+(((now-T0)%6400)/1000).toFixed(3)+'s;',br='animation-delay:-'+(((now-T0)%4800)/1000).toFixed(3)+'s;';
+  return '<div class="face live'+(intro?' intro':'')+'" style="width:'+sz+'px;height:'+sz+'px" role="img" aria-label="Avatar"><i class="fsh" style="'+br+'"></i><div class="pose"><div class="vw" style="'+br+'"><img alt="" src="'+a.body+'"><i class="eg"><img class="ep" alt="" src="'+a.eyes+'" style="transform-origin:'+a.o[0]+'% '+a.o[1]+'%;'+bl+'"></i></div></div></div>'}
+document.querySelectorAll('[data-face]').forEach(s=>s.innerHTML=face(AV[+s.dataset.face],270,false));
+document.querySelectorAll('[data-act=intro]').forEach(b=>b.onclick=()=>{const f=b.closest('.acard').querySelector('[data-face]');f.innerHTML=face(AV[+f.dataset.face],270,true)});
+document.querySelectorAll('[data-mini]').forEach(m=>{const k=m.dataset.mini,ids=k==='both'?[0,1]:[+k];m.innerHTML=ids.map(i=>face(AV[i],56,false)).join('')});
+
+const FM={on:false,yaw:0,pitch:0,cy:0,cp:0,nb:Date.now()+3000,be:0};
+const mb=document.querySelector('[data-act=mirror]');
+mb.onclick=()=>{FM.on=!FM.on;mb.setAttribute('aria-pressed',FM.on);document.body.classList.toggle('mirror',FM.on);
+  if(!FM.on)document.querySelectorAll('.face').forEach(f=>{['--cy','--cp','--cr'].forEach(p=>f.style.removeProperty(p));const e=f.querySelector('.ep');if(e)e.style.transform=''})};
+addEventListener('pointermove',e=>{FM.yaw=(e.clientX/innerWidth)*2-1;FM.pitch=(e.clientY/innerHeight)*2-1});
+(function loop(){requestAnimationFrame(loop);if(!FM.on)return;
+  FM.cy+=(FM.yaw-FM.cy)*.14;FM.cp+=(FM.pitch-FM.cp)*.14;const now=Date.now();
+  if(now>=FM.nb){FM.be=now+150;FM.nb=now+(Math.random()<.15?320:2500+Math.random()*3500)}
+  document.querySelectorAll('.face').forEach(f=>{f.style.setProperty('--cy',FM.cy.toFixed(3));f.style.setProperty('--cp',FM.cp.toFixed(3));const e=f.querySelector('.ep');if(e)e.style.transform=now<FM.be?'scaleY(.07)':''})})();
+
+
+/* floating avatars */
+['fa0','fa1'].forEach((id,i)=>{const el=document.getElementById(id);if(el)el.innerHTML=face(AV[i],84,false)});
+/* expandables */
+function toggle(btn,panel,cb){btn.onclick=()=>{const o=panel.classList.toggle('open');btn.setAttribute('aria-expanded',o);if(o&&cb)cb()}}
+toggle(document.getElementById('cbtn'),document.getElementById('cpanel'));
+toggle(document.getElementById('pbtn'),document.getElementById('ppanel'),()=>{const f=document.getElementById('pdfframe');if(!f.firstChild){const i=document.createElement('iframe');i.title='Avatar concept PDF';i.src='roadsigns.pdf#toolbar=0';f.appendChild(i)}});
+const ov=document.getElementById('ov'),box=document.getElementById('box');
+document.getElementById('open3d').onclick=()=>{const f=document.createElement('iframe');f.title='Hex Puff 3D';f.src='hexpuff-3d.html';box.appendChild(f);ov.classList.add('on')};
+const closeM=()=>{ov.classList.remove('on');const f=box.querySelector('iframe');if(f)f.remove()};
+document.getElementById('close').onclick=closeM;ov.addEventListener('click',e=>{if(e.target===ov)closeM()});
+addEventListener('keydown',e=>{if(e.key==='Escape')closeM()});
+
+const ST=[['The family','Seven characters, one road-sign language.'],['Cold','Too cold? The avatar shivers, so you can adjust at a glance.'],['Warm','Too warm? Squinting and blushing say it for you.'],['Sleep','Closed eyes mark a sleeping passenger. Their zone stays calm.'],['Accessories','Glasses, hats, ears, horns, a halo. Make it yours.']];
+const tabs=[...document.querySelectorAll('.tabs button')],imgs=[...document.querySelectorAll('#viewer img')];
+tabs.forEach(t=>t.onclick=()=>{const i=+t.dataset.i;tabs.forEach(x=>x.setAttribute('aria-selected',x===t));imgs.forEach((m,j)=>m.classList.toggle('on',j===i));
+  document.getElementById('st').textContent=ST[i][0];document.getElementById('sp').textContent=ST[i][1]});
+
+const ph=document.getElementById('phone'),pf=ph.querySelector('iframe');
+const fit=()=>{const w=ph.clientWidth-18;pf.style.transform='scale('+(w/402)+')';ph.style.height=(w*874/402+18)+'px'};fit();addEventListener('resize',fit);
+})();
+</script>
+</body>
+</html>
