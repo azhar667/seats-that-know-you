@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Avatar concept · working stage — MovI</title>
+<meta name="theme-color" content="#16191c">
+<style>
+:root{--ink:#111114;--mute:#9aa1a8;--ac:#8ed6c1;--ff:"Helvetica Neue",Helvetica,Arial,sans-serif}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--ff);background:#16191c;color:#fff;line-height:1.55;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding:0 28px}
+header{position:sticky;top:0;z-index:5;background:rgba(22,25,28,.88);backdrop-filter:blur(14px);border-bottom:1px solid #ffffff1a}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:16px;height:64px}
+.bar a.back{text-decoration:none;font-size:14px;font-weight:600;padding:9px 16px;border-radius:999px;box-shadow:inset 0 0 0 1.5px #ffffff55}
+.bar a.back:hover{background:#fff;color:#111}
+.bar b{font-size:12px;letter-spacing:.14em;color:var(--mute)}
+.hero{padding:72px 0 40px;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:48px;align-items:end}
+.eyebrow{font-size:12px;font-weight:700;letter-spacing:.14em;color:var(--ac);text-transform:uppercase}
+h1{font-size:clamp(34px,5vw,60px);line-height:1.04;letter-spacing:-.025em;margin:14px 0 18px;max-width:14ch}
+.lead{color:#b9bfc5;font-size:18px;max-width:56ch}
+.note{background:#ffffff0f;border:1px solid #ffffff1f;border-radius:24px;padding:26px 28px}
+.note h2{font-size:22px;margin:10px 0 10px}
+.note p{color:#c4c9ce;font-size:15.5px}
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin:34px 0 30px}
+.btn{display:inline-flex;gap:8px;align-items:center;padding:13px 22px;border-radius:999px;background:var(--ac);color:#0e1a16;text-decoration:none;font-weight:700;font-size:15px}
+.btn.g{background:transparent;color:#fff;box-shadow:inset 0 0 0 1.5px #ffffff66}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;padding-bottom:90px}
+.pg{position:relative;border:0;padding:0;background:#222;border-radius:18px;overflow:hidden;cursor:zoom-in;aspect-ratio:16/9;display:block}
+.pg img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s}
+.pg:hover img{transform:scale(1.03)}
+.pg span{position:absolute;left:12px;bottom:12px;background:#111c;backdrop-filter:blur(6px);font-size:12px;font-weight:700;letter-spacing:.1em;padding:6px 12px;border-radius:999px}
+.pg.wide{grid-column:1/-1}
+#lb{position:fixed;inset:0;background:#000d;display:none;align-items:center;justify-content:center;padding:20px;z-index:20;flex-direction:column;gap:14px}
+#lb.on{display:flex}
+#lb img{max-width:min(1400px,100%);max-height:80vh;border-radius:14px}
+#lb .c{display:flex;gap:10px;align-items:center;font-size:13px;letter-spacing:.1em;color:#ccd}
+#lb button{border:0;border-radius:999px;background:#fff;color:#111;font-weight:700;padding:10px 18px;cursor:pointer;font-family:inherit}
+footer{border-top:1px solid #ffffff1a;padding:26px 0;font-size:12px;letter-spacing:.12em;color:var(--mute);font-weight:700}
+@media(max-width:860px){.hero{grid-template-columns:1fr}.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><div class="wrap bar"><a class="back" href="index.html#avatars">← Back to MovI</a><b>AVATAR DEVELOPMENT · WORKING STAGE</b></div></header>
+<main class="wrap">
+  <section class="hero">
+    <div>
+      <div class="eyebrow">Concept stage</div>
+      <h1>From road signs to character language.</h1>
+      <p class="lead">The initial concept explores how familiar road-sign silhouettes can become expressive passenger companions. Their geometry anchors the characters in the automotive context, while colour, facial expression and accessories introduce a softer, more personal visual language. The early explorations also consider how characters communicate passenger states such as cold, warm and sleep mode.</p>
+    </div>
+    <aside class="note">
+      <div class="eyebrow">Concept</div>
+      <h2>Road signs, turned into avatars.</h2>
+      <p>MovI is a project about cars, so its characters begin where the road does. Traffic-sign forms — circle, hexagon, rounded square, triangle, arrow and cone — are reinterpreted as approachable companions that carry each passenger’s identity and state into the cabin.</p>
+    </aside>
+  </section>
+  <div class="tools"><a class="btn" href="roadsigns.pdf" target="_blank" rel="noopener">Open the concept PDF ↗</a><a class="btn g" href="index.html#avatars">See the avatars in the system</a></div>
+  <section class="grid" id="grid"></section>
+</main>
+<div id="lb" role="dialog" aria-modal="true"><img alt=""><div class="c"><button id="pv">←</button><span id="cp"></span><button id="nx">→</button><button id="x">Close ✕</button></div></div>
+<footer><div class="wrap">MovI · TEAM A · K-ARTS · CONTEXTUAL MOBILITY UX · 2026</div></footer>
+<script>
+const T=['Road-sign avatar family','Reactions · 1) Cold edition','Reactions · 2) Warm','Reactions · 3) Sleep mode','Accessories overview','Pink circle · accessories','Red hexagon · accessories','Teal square · accessories','Blue circle · accessories','Green arrow · accessories','Purple triangle · accessories','Beige cone · accessories'];
+const g=document.getElementById('grid');let cur=0;
+T.forEach((t,i)=>{const b=document.createElement('button');b.className='pg'+(i===0?' wide':'');const n=String(i+1).padStart(2,'0');
+  b.innerHTML='<img loading="'+(i<4?'eager':'lazy')+'" src="assets/concept/p'+n+'.webp" alt="'+t+'"><span>'+n+' · '+t.toUpperCase()+'</span>';b.onclick=()=>open(i);g.appendChild(b)});
+const lb=document.getElementById('lb'),im=lb.querySelector('img'),cp=document.getElementById('cp');
+function open(i){cur=(i+T.length)%T.length;im.src='assets/concept/p'+String(cur+1).padStart(2,'0')+'.webp';im.alt=T[cur];cp.textContent=(cur+1)+' / '+T.length+' · '+T[cur].toUpperCase();lb.classList.add('on')}
+document.getElementById('pv').onclick=()=>open(cur-1);document.getElementById('nx').onclick=()=>open(cur+1);
+document.getElementById('x').onclick=()=>lb.classList.remove('on');
+lb.onclick=e=>{if(e.target===lb)lb.classList.remove('on')};
+addEventListener('keydown',e=>{if(!lb.classList.contains('on'))return;if(e.key==='Escape')lb.classList.remove('on');if(e.key==='ArrowRight')open(cur+1);if(e.key==='ArrowLeft')open(cur-1)});
+</script>
+</body>
+</html>
